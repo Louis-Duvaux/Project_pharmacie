@@ -27,6 +27,8 @@ This project includes a `Dockerfile` configured for deployment on Render.com.
     |------------------------|-------------------------------------------------------|
     | `SPRING_PROFILES_ACTIVE` | `deploy`                                              |
     | `JDBC_URI`             | `jdbc:postgresql://<host>:<port>/<database>?user=<user>&password=<password>` |
+    | `SENDGRID_API_KEY`     | Clé API SendGrid (Settings > API Keys)                |
+    | `MAIL_FROM`            | Adresse d'expéditeur vérifiée dans SendGrid           |
 
     > **Note:** The `JDBC_URI` format is standard JDBC. Ensure the database matches what's expected by `application-deploy.properties`.
 

@@ -146,6 +146,35 @@ INSERT INTO MEDICAMENT (NOM, CATEGORIE_CODE, QUANTITE_PAR_UNITE, PRIX_UNITAIRE, 
 ('Théophylline 200mg', 10, 'Boîte de 30 comprimés', 8.90, 150, 0, 15, false, 'https://images.unsplash.com/photo-1587854692152-cbe660dbde88?w=400'),
 ('Prednisone 20mg', 10, 'Boîte de 20 comprimés', 3.80, 400, 0, 40, false, 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=400');
 
+-- Insertion des fournisseurs
+INSERT INTO FOURNISSEUR (ID, NOM, EMAIL) VALUES
+(1, 'PharmaDistrib Afrique', 'louis.duvaux81+pharmadistrib@gmail.com'),
+(2, 'MediSupply Sénégal', 'louis.duvaux81+medisupply@gmail.com'),
+(3, 'BioPharm International', 'louis.duvaux81+biopharm@gmail.com'),
+(4, 'SantéPlus Distribution', 'louis.duvaux81+santeplus@gmail.com'),
+(5, 'AfricaMed Grossiste', 'louis.duvaux81+africamed@gmail.com');
+ALTER TABLE Fournisseur ALTER COLUMN id RESTART WITH 6;
+
+-- Association fournisseurs-catégories (chaque catégorie a au moins 2 fournisseurs)
+INSERT INTO FOURNISSEUR_CATEGORIE (FOURNISSEUR_ID, CATEGORIE_CODE) VALUES
+(1, 1), (1, 2), (1, 3), (1, 4),
+(2, 1), (2, 5), (2, 6), (2, 7),
+(3, 2), (3, 3), (3, 8), (3, 9),
+(4, 4), (4, 5), (4, 6), (4, 10),
+(5, 7), (5, 8), (5, 9), (5, 10);
+
+-- Mise à jour de quelques médicaments pour qu'ils nécessitent un réapprovisionnement
+-- (unitesEnStock < niveauDeReappro)
+UPDATE MEDICAMENT SET UNITES_EN_STOCK = 10 WHERE NOM = 'Morphine 10mg';
+UPDATE MEDICAMENT SET UNITES_EN_STOCK = 5 WHERE NOM = 'Piroxicam 20mg';
+UPDATE MEDICAMENT SET UNITES_EN_STOCK = 8 WHERE NOM = 'Clindamycine 300mg';
+UPDATE MEDICAMENT SET UNITES_EN_STOCK = 12 WHERE NOM = 'Ivabradine 5mg';
+UPDATE MEDICAMENT SET UNITES_EN_STOCK = 3 WHERE NOM = 'Théophylline 200mg';
+UPDATE MEDICAMENT SET UNITES_EN_STOCK = 7 WHERE NOM = 'Pioglitazone 30mg';
+UPDATE MEDICAMENT SET UNITES_EN_STOCK = 10 WHERE NOM = 'Rupatadine 10mg';
+UPDATE MEDICAMENT SET UNITES_EN_STOCK = 15 WHERE NOM = 'Sélénium 50mcg';
+UPDATE MEDICAMENT SET UNITES_EN_STOCK = 8 WHERE NOM = 'Mébévérine 135mg';
+
 -- Insertion des dispensaires
 INSERT INTO DISPENSAIRE (CODE, NOM, CONTACT, FONCTION, ADRESSE, CODE_POSTAL, VILLE, REGION, PAYS, TELEPHONE, FAX) VALUES
 ('DSP01', 'Dispensaire Central Dakar', 'Dr. Amadou Diop', 'Directeur', '15 Avenue Léopold Sédar Senghor', '10200', 'Dakar', 'Dakar', 'Sénégal', '+221-33-821-5555', '+221-33-821-5556'),
