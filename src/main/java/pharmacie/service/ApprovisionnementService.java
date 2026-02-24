@@ -8,8 +8,11 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -170,6 +173,46 @@ public class ApprovisionnementService {
         sb.append("La Pharmacie");
 
         return sb.toString();
+    }
+
+    /**
+     * Vérifie automatiquement le stock au démarrage de l'application.
+     * Si des médicaments nécessitent un réapprovisionnement, envoie les mails.
+     */
+    @EventListener(ApplicationReadyEvent.class)
+    public void verifierStockAuDemarrage() {
+        log.info("=== Vérification automatique du stock au démarrage ===");
+        try {
+            List<Medicament> medicamentsAReappro = trouverMedicamentsAReapprovisionner();
+            if (!medicamentsAReappro.isEmpty()) {
+                log.info("{} médicament(s) nécessitent un réapprovisionnement, envoi des mails...", medicamentsAReappro.size());
+                lancerReapprovisionnement();
+            } else {
+                log.info("Aucun médicament à réapprovisionner au démarrage.");
+            }
+        } catch (Exception e) {
+            log.error("Erreur lors de la vérification automatique du stock : {}", e.getMessage());
+        }
+    }
+
+    /**
+     * Vérification périodique du stock (toutes les 6 heures par défaut).
+     * Configurable via la propriété app.reappro.cron
+     */
+    @Scheduled(cron = "${app.reappro.cron:0 0 */6 * * *}")
+    public void verifierStockPeriodique() {
+        log.info("=== Vérification périodique du stock ===");
+        try {
+            List<Medicament> medicamentsAReappro = trouverMedicamentsAReapprovisionner();
+            if (!medicamentsAReappro.isEmpty()) {
+                log.info("{} médicament(s) nécessitent un réapprovisionnement, envoi des mails...", medicamentsAReappro.size());
+                lancerReapprovisionnement();
+            } else {
+                log.info("Aucun médicament à réapprovisionner.");
+            }
+        } catch (Exception e) {
+            log.error("Erreur lors de la vérification périodique du stock : {}", e.getMessage());
+        }
     }
 
     /**
