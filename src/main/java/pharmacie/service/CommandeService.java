@@ -6,8 +6,8 @@ import java.util.List;
 
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 
 import jakarta.validation.constraints.Positive;
 import lombok.extern.slf4j.Slf4j;
@@ -28,14 +28,16 @@ public class CommandeService {
     private final DispensaireRepository dispensaireDao;
     private final LigneRepository ligneDao;
     private final MedicamentRepository medicamentDao;
+    private final ApprovisionnementService approvisionnementService;
 
     // @Autowired
     // Spring initialisera automatiquement ces paramètres
-    public CommandeService(CommandeRepository commandeDao, DispensaireRepository dispensaireDao, LigneRepository ligneDao, MedicamentRepository medicamentDao) {
+    public CommandeService(CommandeRepository commandeDao, DispensaireRepository dispensaireDao, LigneRepository ligneDao, MedicamentRepository medicamentDao, ApprovisionnementService approvisionnementService) {
         this.commandeDao = commandeDao;
         this.dispensaireDao = dispensaireDao;
         this.ligneDao = ligneDao;
         this.medicamentDao = medicamentDao;
+        this.approvisionnementService = approvisionnementService;
     }
 
     /**
@@ -195,6 +197,22 @@ public class CommandeService {
             // Les médicaments de la commande ne sont plus "en commande"
             medicament.setUnitesCommandees(medicament.getUnitesCommandees() - ligne.getQuantite());
         });
+
+        // Vérifier si des médicaments nécessitent un réapprovisionnement après l'expédition
+        boolean besoinReappro = commande.getLignes().stream()
+                .map(Ligne::getMedicament)
+                .anyMatch(m -> m.getUnitesEnStock() < m.getNiveauDeReappro());
+
+        if (besoinReappro) {
+            log.info("Stock bas détecté après expédition de la commande {}, lancement du réapprovisionnement", commandeNum);
+            try {
+                approvisionnementService.lancerReapprovisionnement();
+            } catch (Exception e) {
+                // On ne bloque pas l'expédition si l'envoi de mail échoue
+                log.error("Erreur lors du réapprovisionnement automatique : {}", e.getMessage());
+            }
+        }
+
         return commande;
     }
 
